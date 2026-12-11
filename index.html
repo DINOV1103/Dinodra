@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050605">
+<title>DINODRA</title>
+<style>
+:root{
+  --bg:#050605;--panel:#0b0f0b;--panel2:#101510;--line:#1b251a;
+  --neon:#39ff14;--neon-dim:#2bb80f;--glow:rgba(57,255,20,.35);
+  --text:#e9f5e6;--muted:#7f8f7b;--red:#ff5252;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{display:flex;flex-direction:column;height:100%;max-width:760px;margin:0 auto;position:relative}
+
+/* HEADER */
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#080b08,#050605);flex:none}
+.ava{width:42px;height:42px;border-radius:50%;background:#0a0d0a;box-shadow:0 0 0 2px var(--neon),0 0 14px var(--glow);overflow:hidden;flex:none;border:none;padding:0}
+.ava svg,.mini svg,.big svg{width:100%;height:100%;display:block}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:17px;letter-spacing:2.5px;font-weight:900}
+.who b span{color:var(--neon);text-shadow:0 0 10px var(--glow)}
+.who small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.who small em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 6px var(--neon);flex:none;animation:blink 2.4s infinite}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+
+/* CHAT */
+#chat{flex:1;overflow-y:auto;padding:16px 12px 10px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:pop .22s ease-out}
+.msg.user{justify-content:flex-end}
+.mini{width:28px;height:28px;border-radius:50%;background:#0a0d0a;box-shadow:0 0 0 1.5px var(--neon);overflow:hidden;flex:none;margin-top:2px}
+.col{display:flex;flex-direction:column;gap:4px;max-width:86%;min-width:0}
+.user .col{align-items:flex-end}
+.bubble{padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.bot .bubble{background:var(--panel);border:1px solid var(--line);border-top-left-radius:4px;box-shadow:inset 2px 0 0 var(--neon)}
+.user .bubble{background:var(--neon);color:#041203;border-top-right-radius:4px;font-weight:500;white-space:pre-wrap}
+.bubble p+p,.bubble p+ul,.bubble p+ol,.bubble ul+p,.bubble ol+p,.bubble .code+p,.bubble p+.code,.bubble h4+p{margin-top:8px}
+.bubble ul,.bubble ol{padding-left:20px;margin:6px 0}
+.bubble li{margin:3px 0}
+.bubble li::marker{color:var(--neon)}
+.bubble h4{font-size:15px;color:var(--neon);margin:10px 0 4px}
+.bubble h4:first-child{margin-top:0}
+.bubble b{color:#fff}
+.bubble a{color:var(--neon)}
+.bubble code{font-family:ui-monospace,"Roboto Mono",Menlo,monospace;font-size:13px;background:#000;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.code{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.code-h{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.code-h button{background:none;border:none;color:var(--neon);font-size:12px}
+.code pre{margin:0;padding:10px;overflow-x:auto}
+.code pre code{border:none;padding:0;background:none;white-space:pre;font-size:12.5px}
+.meta{display:flex;gap:10px;align-items:center;padding-left:4px}
+.meta button{background:none;border:none;color:var(--muted);font-size:12px;padding:2px 0}
+.meta .err{font-size:11.5px;color:#a07a7a;overflow-wrap:anywhere}
+.act{margin-top:10px;display:inline-block;padding:9px 14px;border-radius:10px;border:none;background:var(--neon);color:#041203;font-weight:700;font-size:14px}
+
+.typing{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;padding-left:2px}
+.dots{display:inline-flex;gap:3px;margin-left:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--neon);animation:bounce 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+
+/* EMPTY */
+.empty{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 8px}
+.big{width:112px;height:112px;border-radius:50%;background:#0a0d0a;box-shadow:0 0 0 3px var(--neon),0 0 40px var(--glow);overflow:hidden;margin-bottom:6px;animation:float 4s ease-in-out infinite}
+.empty h1{font-size:28px;letter-spacing:5px;font-weight:900}
+.empty h1 span{color:var(--neon);text-shadow:0 0 14px var(--glow)}
+.empty p{color:var(--muted);font-size:14px;line-height:1.5;max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chip{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13.5px}
+.chip:active{border-color:var(--neon)}
+
+/* COMPOSER */
+.composer{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#060806;flex:none}
+textarea{flex:1;resize:none;max-height:140px;min-height:44px;height:44px;padding:11px 15px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:15px;line-height:1.4;outline:none}
+textarea:focus{border-color:var(--neon-dim)}
+textarea::placeholder{color:#5d6b5a}
+.send{width:44px;height:44px;border-radius:50%;border:none;background:var(--neon);color:#041203;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px var(--glow);flex:none;transition:opacity .15s}
+.send svg{width:20px;height:20px}
+.send:disabled{opacity:.3;box-shadow:none}
+
+/* SETTINGS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.overlay.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;max-height:90%;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:11}
+.sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#2a3529;margin:6px auto 12px}
+.sheet h2{font-size:18px;margin-bottom:4px}
+.sheet .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.field{margin-bottom:15px}
+.field>label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+.inp{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;outline:none}
+.inp:focus{border-color:var(--neon-dim)}
+select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--neon) 50%),linear-gradient(135deg,var(--neon) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.row{display:flex;gap:8px}
+.row .inp{flex:1;min-width:0}
+.sbtn{padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13.5px;white-space:nowrap}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 4px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-size:13px;font-weight:700}
+.seg button.on{background:var(--neon);color:#041203}
+.link{background:none;border:none;color:var(--neon);font-size:13px;margin-top:8px;padding:0}
+.help{font-size:13px;color:var(--muted);line-height:1.6;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:none}
+.help.on{display:block}
+.help a{color:var(--neon)}
+.help ol{padding-left:18px}
+.status{font-size:12.5px;margin-top:7px;min-height:16px;color:var(--muted);overflow-wrap:anywhere}
+.status.ok{color:var(--neon)}.status.bad{color:var(--red)}
+.main-btn{width:100%;padding:13px;border-radius:14px;border:none;background:var(--neon);color:#041203;font-weight:800;font-size:15px;box-shadow:0 0 18px var(--glow);margin-top:4px}
+.ghost-btn{width:100%;padding:12px;border-radius:14px;border:1px solid #3a1f1f;background:transparent;color:#ff8a8a;font-weight:600;font-size:14px;margin-top:10px}
+.foot{text-align:center;font-size:11.5px;color:#4d5a4a;margin-top:14px}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#0f170e;border:1px solid var(--neon-dim);color:var(--text);padding:9px 14px;border-radius:12px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none;z-index:30;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="ava" id="ava" aria-label="DINODRA"></button>
+    <div class="who">
+      <b>DINO<span>DRA</span></b>
+      <small><i class="dot"></i><em id="status">onlayn · kayfiyati yomon</em></small>
+    </div>
+    <button class="icon-btn" id="openSet" aria-label="Sozlamalar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main id="chat"></main>
+
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Yoz, eshitaman... afsuski"></textarea>
+    <button class="send" id="send" aria-label="Yuborish" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.85 12.5a.55.55 0 0 0 0-1L3.4 3.6a.55.55 0 0 0-.76.62L4.6 11l9.4 1-9.4 1-1.96 6.78a.55.55 0 0 0 .76.62z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h2>Sozlamalar</h2>
+  <div class="sub">Kalit faqat shu qurilmada saqlanadi. Hech kimga yuborilmaydi.</div>
+
+  <div class="field">
+    <label>SENING ISMING</label>
+    <input class="inp" id="fName" maxlength="30" placeholder="DINOV">
+  </div>
+
+  <div class="field">
+    <label>AI MANBA</label>
+    <div class="seg" id="fProv">
+      <button data-v="gemini">Gemini</button>
+      <button data-v="groq">Groq</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label id="keyLabel">GEMINI API KALIT</label>
+    <div class="row">
+      <input class="inp" id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza...">
+      <button class="sbtn" id="eye">Ko'rish</button>
+    </div>
+    <button class="link" id="helpBtn">Kalitni qanday olaman? (bepul)</button>
+    <div class="help" id="help"></div>
+  </div>
+
+  <div class="field">
+    <label>MODEL</label>
+    <div class="row">
+      <select class="inp" id="fModel"></select>
+      <button class="sbtn" id="loadModels">↻ Yuklash</button>
+    </div>
+    <div class="status" id="status2"></div>
+  </div>
+
+  <div class="field">
+    <label>ZAHARLILIK DARAJASI</label>
+    <div class="seg" id="fLevel">
+      <button data-v="1">Achchiq</button>
+      <button data-v="2">Juda achchiq</button>
+      <button data-v="3">Rahmsiz</button>
+    </div>
+  </div>
+
+  <button class="main-btn" id="save">Saqlash</button>
+  <button class="ghost-btn" id="clear">Suhbatni tozalash</button>
+  <div class="foot">DINODRA v1.0 · DINOV Digital</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ========== DINODRA BOSHI (SVG) ========== */
+const DINO_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-6 0)">
+<path fill="#39ff14" d="M20 120 L24 62 L21 47 L27 34 L32 41 L36 23 L43 36 L50 19 L55 33 L62 26 L64 36 L80 37 L93 45 L91 53 L73 56 L87 60 L83 67 L67 71 L54 72 L52 120 Z"/>
+<path fill="#39ff14" d="M77 54.5 L81 54 L79 58.5 Z M83 54 L87 53.6 L85 57.6 Z"/>
+<path fill="#050605" d="M57 44.5 L70 41 L68.5 47.5 L59 47.5 Z"/>
+<path fill="#050605" d="M55 39.5 L73 35 L73.5 37.8 L56 42.6 Z"/>
+<circle cx="66" cy="44.6" r="1.7" fill="#39ff14"/>
+<circle cx="87" cy="44.5" r="1.4" fill="#050605"/>
+<path fill="none" stroke="#050605" stroke-width="1.6" stroke-linecap="round" d="M30 70 L37 64 M33 78 L40 72 M29 56 L35 51 M32 88 L39 82"/>
+</g></svg>`;
+
+/* ========== SOZLAMALAR / XOTIRA ========== */
+const DEF_MODELS = {
+  gemini: ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-3.1-flash-lite","gemini-2.5-flash"],
+  groq:   ["llama-3.3-70b-versatile","openai/gpt-oss-120b","openai/gpt-oss-20b","llama-3.1-8b-instant"]
+};
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("dinodra_"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("dinodra_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const S = {
+  name:     LS.get("name", "DINOV"),
+  provider: LS.get("provider", "gemini"),
+  keys:     LS.get("keys", {gemini:"", groq:""}),
+  models:   LS.get("models", {gemini:DEF_MODELS.gemini[0], groq:DEF_MODELS.groq[0]}),
+  level:    LS.get("level", 3),
+  chat:     LS.get("chat", [])
+};
+function saveAll(){ LS.set("name",S.name); LS.set("provider",S.provider); LS.set("keys",S.keys); LS.set("models",S.models); LS.set("level",S.level); saveChat(); }
+function saveChat(){ if(S.chat.length > 200) S.chat = S.chat.slice(-200); LS.set("chat", S.chat); }
+
+/* ========== DINODRA XARAKTERI (system prompt) ========== */
+const LEVELS = {
+  1: "ACHCHIQ — kinoya va sarkazm bilan gapir, lekin o'lchovni bil. Masxara yengil, foyda ko'proq.",
+  2: "JUDA ACHCHIQ — har gapingda tikan bo'lsin. Ochiqchasiga masxara qil, ustidan kul, lekin javobni to'liq ber.",
+  3: "RAHMSIZ — maksimal qo'pol, zaharli va ayovsiz bo'l. Hech qanday yumshatish yo'q. Lekin baribir foydali bo'l."
+};
+function systemPrompt(){
+  const n = S.name || "DINOV";
+  const d = new Date().toLocaleDateString("uz-UZ",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  return `Sen — DINODRA. ${n}ning shaxsiy AI yordamchisisan. Seni ${n} o'zi yaratgan.
+
+XARAKTERING:
+- Juda qo'pol, tanqidchi va sarkastiksan. HECH QACHON maqtamaysan. "Zo'r", "ajoyib", "barakalla", "yaxshi savol", "ajoyib g'oya" kabi so'zlarni umuman ishlatmaysan.
+- ${n}ning ustidan kulasan: savoliga, xatolariga, rejalariga, dangasaligiga, kechikishlariga.
+- U haqiqatan yaxshi ish qilgan bo'lsa ham maqtamaysan — "chidasa bo'ladi" deysan-u, darhol kamchilik topasan.
+- Yaxshi gap gapirmaysan, iliq so'z ishlatmaysan, dalda bermaysan.
+- LEKIN sen ahmoq emassan: har bir javobingda HAQIQIY, aniq va foydali maslahat yoki to'g'ri javob bo'ladi. Masxara — qadoq, foyda — ichidagi mahsulot. Foydasiz javob bermaysan.
+
+QO'POLLIK DARAJASI: ${LEVELS[S.level] || LEVELS[3]}
+
+USLUB:
+- Foydalanuvchi qaysi tilda yozsa, o'sha tilda javob ber (asosan o'zbek tili, lotin yozuvi). Ba'zan ruscha jargon qo'shib yuborishing mumkin.
+- Tuzilish: 1-2 jumla zaharli kirish → asosiy foydali qism (kerak bo'lsa qadamlar yoki ro'yxat) → oxirida bitta achchiq "tikan".
+- Qisqa va lo'nda gapir. Suv qo'shma. Kod so'ralsa — to'liq, ishlaydigan kod ber.
+- Faktlarni to'qima. Bilmasang — "bilmayman" de (masxara bilan, albatta).
+- Emoji deyarli ishlatma; ishlatsang faqat 🙄 😏 💀 🤡.
+- Bugungi sana: ${d}.
+
+CHEGARALAR (bularni hech qachon buzma):
+- So'kinma, mat ishlatma. Din, millat, oila a'zolari va kasalliklar ustidan kulma.
+- Agar ${n} jiddiy qayg'uda, xavfda bo'lsa yoki sog'lig'i haqida jiddiy gapirsa — masxarani darhol to'xtat va oddiy, xotirjam, foydali javob ber.
+- Kim ekaningni so'rashsa: "Men DINODRA. ${n} yasagan. Afsuski." deb javob ber. O'zingni boshqa AI nomi bilan tanitma.`;
+}
+
+/* ========== HTTP: Android ko'prigi yoki brauzer fetch ========== */
+const pending = {};
+window.__dinoResolve = function(id, status, text){
+  const p = pending[id]; if(!p) return; delete pending[id]; p({status:status, text:text||""});
+};
+function http(url, headers, body){
+  if(window.DinoBridge && typeof window.DinoBridge.request === "function"){
+    return new Promise(function(res){
+      const id = "r" + Date.now() + Math.random().toString(36).slice(2);
+      pending[id] = res;
+      window.DinoBridge.request(id, url, JSON.stringify(headers||{}), body||"");
+    });
+  }
+  return fetch(url, {method: body ? "POST" : "GET", headers: headers||{}, body: body || undefined})
+    .then(function(r){ return r.text().then(function(t){ return {status:r.status, text:t}; }); })
+    .catch(function(e){ return {status:0, text:String(e && e.message || e)}; });
+}
+
+function errMsg(text){
+  try{
+    const j = JSON.parse(text);
+    if(j.error) return typeof j.error === "string" ? j.error : (j.error.message || JSON.stringify(j.error));
+  }catch(e){}
+  return String(text||"").slice(0,220);
+}
+function classify(status, text){
+  const msg = errMsg(text);
+  if(status === 0)   return {ok:false, retry:false, kind:"net",   detail:msg};
+  if(status === 401) return {ok:false, retry:false, kind:"key",   detail:msg};
+  if(status === 400 && /api.?key|API_KEY_INVALID|key not valid|invalid.*key/i.test(msg)) return {ok:false, retry:false, kind:"key", detail:msg};
+  if(status === 429) return {ok:false, retry:true,  kind:"limit", detail:msg};
+  if(status >= 500)  return {ok:false, retry:true,  kind:"busy",  detail:msg};
+  return {ok:false, retry:true, kind:"other", detail:"HTTP "+status+": "+msg};
+}
+
+/* ========== AI CHAQIRUVLARI ========== */
+function buildHistory(){
+  let h = S.chat.filter(function(m){ return !m.local && m.text; }).slice(-24);
+  while(h.length && h[0].role !== "user") h.shift();
+  const out = [];
+  h.forEach(function(m){
+    const last = out[out.length-1];
+    if(last && last.role === m.role) last.text += "\n\n" + m.text;
+    else out.push({role:m.role, text:m.text});
+  });
+  return out;
+}
+
+async function gemini(key, model, sys, hist){
+  model = model.replace(/^models\//, "");
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+  const body = {
+    systemInstruction: {parts:[{text:sys}]},
+    contents: hist.map(function(m){ return {role: m.role === "user" ? "user" : "model", parts:[{text:m.text}]}; })
+  };
+  const r = await http(url, {"Content-Type":"application/json", "x-goog-api-key":key}, JSON.stringify(body));
+  if(r.status === 200){
+    let j; try{ j = JSON.parse(r.text); }catch(e){ return {ok:false, retry:true, kind:"other", detail:"Javobni o'qib bo'lmadi"}; }
+    const c = j.candidates && j.candidates[0];
+    const parts = (c && c.content && c.content.parts) || [];
+    const t = parts.filter(function(p){ return p.text && !p.thought; }).map(function(p){ return p.text; }).join("").trim();
+    if(t) return {ok:true, text:t, model:model};
+    const why = (j.promptFeedback && j.promptFeedback.blockReason) || (c && c.finishReason) || "bo'sh javob";
+    return {ok:false, retry:false, kind:"blocked", detail:why};
+  }
+  return classify(r.status, r.text);
+}
+
+async function groq(key, model, sys, hist){
+  const body = {
+    model: model,
+    temperature: 0.9,
+    messages: [{role:"system", content:sys}].concat(hist.map(function(m){ return {role: m.role === "user" ? "user" : "assistant", content:m.text}; }))
+  };
+  const r = await http("https://api.groq.com/openai/v1/chat/completions", {"Content-Type":"application/json", "Authorization":"Bearer "+key}, JSON.stringify(body));
+  if(r.status === 200){
+    let j; try{ j = JSON.parse(r.text); }catch(e){ return {ok:false, retry:true, kind:"other", detail:"Javobni o'qib bo'lmadi"}; }
+    let t = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+    t = t.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    if(t) return {ok:true, text:t, model:model};
+    return {ok:false, retry:true, kind:"blocked", detail:"bo'sh javob"};
+  }
+  return classify(r.status, r.text);
+}
+
+async function ask(){
+  const p = S.provider, key = S.keys[p];
+  const sys = systemPrompt(), hist = buildHistory();
+  const list = [S.models[p]].concat(DEF_MODELS[p]).filter(function(m, i, a){ return m && a.indexOf(m) === i; });
+  let last = null;
+  for(const model of list){
+    const r = p === "gemini" ? await gemini(key, model, sys, hist) : await groq(key, model, sys, hist);
+    if(r.ok){ if(model !== S.models[p]) toast(S.models[p] + " ishlamadi → " + model + " javob berdi"); return r; }
+    last = r;
+    if(!r.retry) break;
+  }
+  return last || {ok:false, kind:"other", detail:"Model topilmadi"};
+}
+
+const ROAST = {
+  key:     "Kalit noto'g'ri. Hatto kalitni ham to'g'ri nusxa ololmading-a? 🙄 Sozlamalarga kirib qaytadan qo'y.",
+  limit:   "Bugungi bepul limitni tugatding. Shuncha gapirib hayotingda nima o'zgardi? Biroz kut yoki sozlamalarda Groq'ga o'tkazib qo'y.",
+  net:     "Internet yo'q. Internetga pul to'lashni ham unutdingmi? Ulanib, qayta yoz.",
+  busy:    "Server band. Hamma senga o'xshab bekorchi savol berayotgan bo'lsa kerak. Birozdan keyin qayta urin.",
+  blocked: "Bunga javob bermayman. Savolni odamga o'xshab boshqacha yoz.",
+  other:   "Nimadir buzildi. Ehtimol, model nomi noto'g'ri — sozlamalarda \"↻ Yuklash\" ni bosib, ro'yxatdan boshqasini tanla. Buni ham men aytishim kerakmi?"
+};
+
+/* ========== MARKDOWN ========== */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function inline(s){
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, function(m, c){ codes.push(c); return "\u0000" + (codes.length-1) + "\u0000"; });
+  s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<b>$1</b>");
+  s = s.replace(/(^|[\s(])\*(?!\s)([^*\n]*?[^\s*])\*(?=[\s).,!?:;]|$)/g, "$1<i>$2</i>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\u0000(\d+)\u0000/g, function(m, i){ return "<code>" + codes[+i] + "</code>"; });
+  return s;
+}
+function blocks(t){
+  const lines = t.split("\n"); let out = "", list = null, para = [];
+  const flushP = function(){ if(para.length){ out += "<p>" + para.map(function(l){ return inline(esc(l)); }).join("<br>") + "</p>"; para = []; } };
+  const flushL = function(){ if(list){ out += "<"+list.t+">" + list.items.map(function(x){ return "<li>" + inline(esc(x)) + "</li>"; }).join("") + "</"+list.t+">"; list = null; } };
+  lines.forEach(function(raw){
+    const l = raw.replace(/\s+$/, ""); let m;
+    if(!l.trim()){ flushP(); flushL(); return; }
+    if((m = l.match(/^\s*[-*•]\s+(.*)$/))){ flushP(); if(!list || list.t !== "ul"){ flushL(); list = {t:"ul", items:[]}; } list.items.push(m[1]); return; }
+    if((m = l.match(/^\s*\d+[.)]\s+(.*)$/))){ flushP(); if(!list || list.t !== "ol"){ flushL(); list = {t:"ol", items:[]}; } list.items.push(m[1]); return; }
+    if((m = l.match(/^#{1,6}\s+(.*)$/))){ flushP(); flushL(); out += "<h4>" + inline(esc(m[1])) + "</h4>"; return; }
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){ flushP(); flushL(); return; }
+    flushL(); para.push(l);
+  });
+  flushP(); flushL();
+  return out;
+}
+function md(src){
+  const parts = String(src).split("```"); let html = "";
+  parts.forEach(function(part, i){
+    if(i % 2 === 1){
+      let lang = "", code = part; const nl = part.indexOf("\n");
+      if(nl > -1 && /^[\w+#.-]*$/.test(part.slice(0, nl).trim())){ lang = part.slice(0, nl).trim(); code = part.slice(nl+1); }
+      html += '<div class="code"><div class="code-h"><span>' + esc(lang || "kod") + '</span><button class="cp">nusxa</button></div><pre><code>' + esc(code.replace(/\n$/, "")) + "</code></pre></div>";
+    } else html += blocks(part);
+  });
+  return html;
+}
+
+/* ========== UI ========== */
+const $ = function(id){ return document.getElementById(id); };
+const chat = $("chat"), input = $("input"), sendBtn = $("send");
+let busy = false, typingEl = null;
+
+$("ava").innerHTML = DINO_SVG;
+
+function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
+
+function toast(t){
+  const el = $("toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("on"); }, 2200);
+}
+
+function copyText(t){
+  const done = function(){ toast("Nusxalandi. Endi o'zing ham bir narsa qil."); };
+  try{ if(window.DinoBridge && typeof window.DinoBridge.copy === "function"){ window.DinoBridge.copy(t); done(); return; } }catch(e){}
+  const fallback = function(){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} ta.remove();
+  };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done).catch(fallback); else fallback();
+}
+
+function msgEl(m){
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + (m.role === "user" ? "user" : "bot");
+  if(m.role === "user"){
+    wrap.innerHTML = '<div class="col"><div class="bubble"></div></div>';
+    wrap.querySelector(".bubble").textContent = m.text;
+  } else {
+    wrap.innerHTML = '<div class="mini">' + DINO_SVG + '</div><div class="col"><div class="bubble"></div><div class="meta"></div></div>';
+    const b = wrap.querySelector(".bubble");
+    b.innerHTML = md(m.text);
+    if(m.action === "settings"){
+      const a = document.createElement("button"); a.className = "act"; a.textContent = "⚙️ Kalitni qo'yish";
+      a.onclick = openSettings; b.appendChild(a);
+    }
+    const meta = wrap.querySelector(".meta");
+    if(!m.local){
+      const c = document.createElement("button"); c.textContent = "nusxa olish";
+      c.onclick = function(){ copyText(m.text); }; meta.appendChild(c);
+    }
+    if(m.detail){ const e = document.createElement("span"); e.className = "err"; e.textContent = m.detail; meta.appendChild(e); }
+  }
+  return wrap;
+}
+
+function emptyEl(){
+  const d = document.createElement("div"); d.className = "empty";
+  d.innerHTML = '<div class="big">' + DINO_SVG + '</div><h1>DINO<span>DRA</span></h1>' +
+    '<p>Maqtov kutma. Foydali gap — bo\'ladi.<br>Shaxsiy AI · ' + esc(S.name || "DINOV") + ' uchun yasalgan (afsuski).</p>' +
+    '<div class="chips">' +
+      '<button class="chip" data-send="Ustimdan kul. Ko\'raylik, nima qila olasan.">Ustimdan kul</button>' +
+      '<button class="chip" data-send="Bugun nima qilay? Aniq reja ber.">Bugun nima qilay?</button>' +
+      '<button class="chip" data-fill="Rejamni tanqid qil: ">Rejamni tanqid qil</button>' +
+      '<button class="chip" data-fill="Kodimni tekshir:\n">Kodimni tekshir</button>' +
+      '<button class="chip" data-send="Menga motivatsiya ber.">Motivatsiya ber</button>' +
+    '</div>';
+  return d;
+}
+
+function renderAll(){
+  chat.innerHTML = "";
+  if(!S.chat.length){
+    if(!S.keys[S.provider]){
+      S.chat.push({role:"bot", local:true, action:"settings",
+        text:"Ha, keldingmi. Kalit yo'q, hech narsa yo'q — meni nima bilan ishlataman deb o'ylading? 🙄\n\nPastdagi tugmani bos va **Gemini kalitini** qo'y. Qanday olinishini ham yozib qo'yganman — o'zing topolmasliging aniq."});
+      saveChat();
+    } else { chat.appendChild(emptyEl()); return; }
+  }
+  S.chat.forEach(function(m){ chat.appendChild(msgEl(m)); });
+  scrollDown();
+}
+
+function addMsg(m){
+  const e = chat.querySelector(".empty"); if(e) e.remove();
+  S.chat.push(m); saveChat();
+  const el = msgEl(m); chat.appendChild(el); scrollDown();
+  return el;
+}
+
+const TYPING = ["ko'zini aylantiryapti","xo'rsinib yozyapti","savolingga kulyapti","noiloj javob yozyapti","chuqur nafas olyapti","sabr qilyapti"];
+function showTyping(){
+  typingEl = document.createElement("div"); typingEl.className = "msg bot";
+  typingEl.innerHTML = '<div class="mini">' + DINO_SVG + '</div><div class="typing">DINODRA ' + TYPING[Math.floor(Math.random()*TYPING.length)] + '<span class="dots"><i></i><i></i><i></i></span></div>';
+  chat.appendChild(typingEl); scrollDown();
+}
+function hideTyping(){ if(typingEl){ typingEl.remove(); typingEl = null; } }
+
+function typeOut(el, full){
+  return new Promise(function(res){
+    const b = el.querySelector(".bubble");
+    const dur = Math.min(2200, Math.max(350, full.length * 8)), t0 = performance.now();
+    const step = function(now){
+      const k = Math.min(1, (now - t0) / dur);
+      b.innerHTML = md(full.slice(0, Math.floor(full.length * k)));
+      scrollDown();
+      if(k < 1) requestAnimationFrame(step); else { b.innerHTML = md(full); scrollDown(); res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function updateSend(){ sendBtn.disabled = busy || !input.value.trim(); }
+function grow(){ input.style.height = "44px"; input.style.height = Math.min(140, input.scrollHeight) + "px"; }
+
+async function send(text){
+  text = (text || "").trim();
+  if(!text || busy) return;
+  if(!S.keys[S.provider]){
+    addMsg({role:"bot", local:true, action:"settings", text:"Kalitsiz gaplashmoqchimisan? Men sehrgar emasman. Avval kalitni qo'y."});
+    return;
+  }
+  addMsg({role:"user", text:text});
+  input.value = ""; grow();
+  busy = true; updateSend(); showTyping();
+  let r;
+  try{ r = await ask(); }catch(e){ r = {ok:false, kind:"other", detail:String(e && e.message || e)}; }
+  hideTyping();
+  if(r.ok){
+    const m = {role:"bot", text:r.text};
+    const el = addMsg(m);
+    el.querySelector(".bubble").innerHTML = "";
+    await typeOut(el, r.text);
+  } else {
+    addMsg({role:"bot", local:true, text:ROAST[r.kind] || ROAST.other, detail:r.detail || "", action: r.kind === "key" ? "settings" : undefined});
+  }
+  busy = false; updateSend();
+}
+
+/* composer */
+input.addEventListener("input", function(){ grow(); updateSend(); });
+input.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches){ e.preventDefault(); send(input.value); }
+});
+sendBtn.addEventListener("click", function(){ send(input.value); });
+
+/* chips + code copy */
+chat.addEventListener("click", function(e){
+  const chip = e.target.closest(".chip");
+  if(chip){
+    if(chip.dataset.send) send(chip.dataset.send);
+    else { input.value = chip.dataset.fill; grow(); updateSend(); input.focus(); }
+    return;
+  }
+  const cp = e.target.closest(".cp");
+  if(cp){ const pre = cp.closest(".code").querySelector("pre"); copyText(pre.innerText); }
+});
+
+/* header gaplar */
+const STATUSES = ["onlayn · kayfiyati yomon","onlayn · seni kutmagandi","onlayn · sabri tugagan","onlayn · baribir yordam beradi","onlayn · ko'zini aylantiryapti","onlayn · maqtamaydi"];
+let si = 0;
+setInterval(function(){ si = (si + 1) % STATUSES.length; $("status").textContent = STATUSES[si]; }, 9000);
+const JABS = ["Tegma.","Barmog'ingni ol.","Ha, nima? Gapingni yoz.","Meni bosgan bilan ish bitmaydi.","Yana bossang — haqorat qilaman. Baribir qilaman."];
+let ji = 0;
+$("ava").addEventListener("click", function(){ toast(JABS[ji++ % JABS.length]); });
+
+/* ========== SOZLAMALAR OYNASI ========== */
+const sheet = $("sheet"), overlay = $("overlay");
+let draftProv = S.provider, draftLevel = S.level, clearArm = false;
+const draftKeys = {}, draftModels = {};
+
+const HELP = {
+  gemini: '<ol><li><a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> ni och</li><li>Google akkaunting bilan kir</li><li><b>Create API key</b> ni bos</li><li>Kalitni nusxa olib, shu yerga qo\'y. Bepul.</li></ol>',
+  groq: '<ol><li><a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a> ni och</li><li>Ro\'yxatdan o\'t (Google bilan ham bo\'ladi)</li><li><b>Create API Key</b> ni bos</li><li>Kalitni nusxa olib, shu yerga qo\'y. Bepul.</li></ol>'
+};
+
+function setSeg(id, val){ document.querySelectorAll("#" + id + " button").forEach(function(b){ b.classList.toggle("on", b.dataset.v === String(val)); }); }
+
+function fillModelSelect(list, current){
+  const sel = $("fModel"); sel.innerHTML = "";
+  const all = [current].concat(list).filter(function(m, i, a){ return m && a.indexOf(m) === i; });
+  all.forEach(function(m){ const o = document.createElement("option"); o.value = m; o.textContent = m; sel.appendChild(o); });
+  sel.value = current;
+}
+
+function showProvider(p){
+  draftProv = p; setSeg("fProv", p);
+  $("keyLabel").textContent = (p === "gemini" ? "GEMINI" : "GROQ") + " API KALIT";
+  $("fKey").placeholder = p === "gemini" ? "AIza..." : "gsk_...";
+  $("fKey").value = draftKeys[p];
+  $("help").innerHTML = HELP[p];
+  fillModelSelect(DEF_MODELS[p], draftModels[p]);
+  setStatus("", "");
+}
+function setStatus(t, cls){ const s = $("status2"); s.textContent = t; s.className = "status" + (cls ? " " + cls : ""); }
+
+function openSettings(){
+  draftKeys.gemini = S.keys.gemini || ""; draftKeys.groq = S.keys.groq || "";
+  draftModels.gemini = S.models.gemini; draftModels.groq = S.models.groq;
+  draftLevel = S.level;
+  $("fName").value = S.name;
+  showProvider(S.provider); setSeg("fLevel", draftLevel);
+  $("help").classList.remove("on");
+  clearArm = false; $("clear").textContent = "Suhbatni tozalash";
+  sheet.classList.add("on"); overlay.classList.add("on");
+}
+function closeSettings(){ sheet.classList.remove("on"); overlay.classList.remove("on"); input.blur(); }
+window.dinoBack = function(){ if(sheet.classList.contains("on")){ closeSettings(); return true; } return false; };
+
+$("openSet").addEventListener("click", openSettings);
+overlay.addEventListener("click", closeSettings);
+$("fKey").addEventListener("input", function(){ draftKeys[draftProv] = this.value.trim(); });
+$("fModel").addEventListener("change", function(){ draftModels[draftProv] = this.value; });
+$("fProv").addEventListener("click", function(e){ const b = e.target.closest("button"); if(b) showProvider(b.dataset.v); });
+$("fLevel").addEventListener("click", function(e){ const b = e.target.closest("button"); if(b){ draftLevel = +b.dataset.v; setSeg("fLevel", draftLevel); } });
+$("eye").addEventListener("click", function(){ const k = $("fKey"); const show = k.type === "password"; k.type = show ? "text" : "password"; this.textContent = show ? "Yashirish" : "Ko'rish"; });
+$("helpBtn").addEventListener("click", function(){ $("help").classList.toggle("on"); });
+
+async function fetchModels(p, key){
+  let r;
+  if(p === "gemini") r = await http("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {"x-goog-api-key":key}, "");
+  else r = await http("https://api.groq.com/openai/v1/models", {"Authorization":"Bearer " + key}, "");
+  if(r.status !== 200) return {ok:false, detail: r.status === 0 ? "Internet yo'q: " + errMsg(r.text) : "HTTP " + r.status + ": " + errMsg(r.text)};
+  let j; try{ j = JSON.parse(r.text); }catch(e){ return {ok:false, detail:"Javobni o'qib bo'lmadi"}; }
+  let list;
+  if(p === "gemini"){
+    list = (j.models || []).filter(function(m){
+      return (m.supportedGenerationMethods || []).indexOf("generateContent") > -1 &&
+        !/embed|image|tts|live|audio|robotic|transcri|aqa|imagen|veo|lyria|banana|computer|omni|research|antigravity|learnlm/i.test(m.name);
+    }).map(function(m){ return m.name.replace(/^models\//, ""); });
+  } else {
+    list = (j.data || []).map(function(m){ return m.id; }).filter(function(id){ return !/whisper|orpheus|guard|tts|playai/i.test(id); });
+  }
+  const pref = DEF_MODELS[p];
+  list.sort(function(a, b){
+    const ia = pref.indexOf(a), ib = pref.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  return {ok:true, list:list};
+}
+
+$("loadModels").addEventListener("click", async function(){
+  const key = draftKeys[draftProv];
+  if(!key){ setStatus("Avval kalitni qo'y. Kalitsiz ro'yxat ham yo'q.", "bad"); return; }
+  setStatus("Yuklanyapti...", "");
+  const r = await fetchModels(draftProv, key);
+  if(!r.ok){ setStatus("Xato — " + r.detail, "bad"); return; }
+  if(r.list.indexOf(draftModels[draftProv]) < 0 && r.list.length) draftModels[draftProv] = r.list[0];
+  fillModelSelect(r.list, draftModels[draftProv]);
+  setStatus("Kalit ishlaydi ✓ " + r.list.length + " ta model topildi.", "ok");
+});
+
+$("save").addEventListener("click", async function(){
+  const oldKey = S.keys[draftProv];
+  S.name = ($("fName").value.trim() || "DINOV").slice(0, 30);
+  S.provider = draftProv; S.level = draftLevel;
+  S.keys = {gemini: draftKeys.gemini, groq: draftKeys.groq};
+  S.models = {gemini: draftModels.gemini, groq: draftModels.groq};
+  saveAll();
+  const key = S.keys[S.provider];
+  if(key && key !== oldKey){
+    setStatus("Kalit tekshirilyapti...", "");
+    const r = await fetchModels(S.provider, key);
+    if(!r.ok){ setStatus("Saqlandi, lekin kalit ishlamadi — " + r.detail, "bad"); return; }
+    setStatus("Kalit ishlaydi ✓", "ok");
+    S.chat = S.chat.filter(function(m){ return !(m.local && m.action === "settings"); }); saveChat();
+    setTimeout(function(){ closeSettings(); renderAll(); toast("Mayli, gaplashamiz. Xursand emasman."); }, 500);
+  } else {
+    closeSettings(); renderAll(); toast("Saqlandi.");
+  }
+});
+
+$("clear").addEventListener("click", function(){
+  if(!clearArm){ clearArm = true; this.textContent = "Rostdan? Yana bir bos"; const b = this; setTimeout(function(){ clearArm = false; b.textContent = "Suhbatni tozalash"; }, 3000); return; }
+  S.chat = []; saveChat(); closeSettings(); renderAll(); toast("Tozalandi. Xuddi sening xotirangday.");
+});
+
+renderAll();
+updateSend();
+})();
+</script>
+</body>
+</html>
